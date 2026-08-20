@@ -54,8 +54,8 @@
         public function __construct(?int $size = null, ?TextAlign $align = null) {
             $this->type = 'text_style';
 
-            if ($size !== null)  $this->FontSize = $size;
-            if ($align !== null)  $this->TextAlign = $align;
+            if ($size !== null) $this->FontSize = $size;
+            if ($align !== null) $this->TextAlign = $align;
 
         }
     }
@@ -145,9 +145,9 @@
         public ?string $AlertMessage = null;
 
         public function __construct(string $t = null, ?string $command = null, ?string $iconLeftUrl = null, ?string $iconRightUrl = null
-            , ?bool $IsTransaprent = false
-            , ?int $Padding = 8
-            , ?TextStyle $style = null
+            , ?bool                        $IsTransaprent = false
+            , ?int                         $Padding = 8
+            , ?TextStyle                   $style = null
         ) {
             $this->type = 'button';
             if ($t !== null) {
@@ -163,36 +163,3 @@
     }
 
 
-    class PlayCommandRequest
-    {
-        public int $PlaceId;
-        public string $Command;
-    }
-
-    class PlayerDataModel // implements IBaseModel (если нужен интерфейс)
-    {
-        public int $Id;
-        public int $PlayerId;
-        public int $PlaceId;
-        public string $CustomState;
-        public string $CustomData;
-        public ?\DateTime $CreatedAt = null;
-        public ?\DateTime $UpdatedAt = null;
-    }
-
-    class CommandServerRequest
-    {
-        public int $PlaceId;
-        public string $Command;
-        public int $PlayerId;
-        public string $PlayerName;
-        public string $Token;
-        public PlayerDataModel|array $PlayerData;
-    }
-
-    class RemoteServerResponse
-    {
-        public ScreenState $Screen;
-        public string $CustomState;
-        public string $CustomData;
-    }
