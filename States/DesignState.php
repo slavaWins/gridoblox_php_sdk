@@ -7,6 +7,7 @@
     use BotSdk\ColumnContainer;
     use BotSdk\GridContainer;
     use BotSdk\ImageLayerinContainer;
+    use BotSdk\InventoryStorageCore\InventoryComposite;
     use BotSdk\InventoryStorageCore\InventoryStorage;
     use BotSdk\Layer;
     use BotSdk\RowContainer;
@@ -28,10 +29,10 @@
             ];*/
 
             $EqupInventoryStorage->placeholders = [
-                0 => 'https://dev.onflex.ru/img/p_hat.png',
-                1 => 'https://dev.onflex.ru/img/p_armor.png',
-                2 => 'https://dev.onflex.ru/img/p_gun.png',
-                3 => 'https://dev.onflex.ru/img/knife.png',
+                0 => 'p_hat.png',
+                1 => 'p_armor.png',
+                2 => 'p_gun.png',
+                3 => 'knife.png',
             ];
 
             $EqupInventoryStorage->rules = [
@@ -54,6 +55,12 @@
                 "hat2",
             ];
 
+            $composite = new InventoryComposite($this->service);
+            $composite->addInventory($EqupInventoryStorage);
+            $composite->addInventory($BackpackInventoryStorage);
+
+
+            $composite->update();
             /*
                         if ($this->service->ReadData()->Command == "start") {
                             return $this->MoveToState(StartState::class);
@@ -65,7 +72,7 @@
                             return $this->MoveToState(HomeState::class);
                         }
             */
-            $screen->BackgroundImage = "https://dev.onflex.ru/img/ui/modern/backInv.png";
+            $screen->BackgroundImage = "ui/modern/backInv.png";
 
             // Создаем основной контейнер
             $mainContainer = new ColumnContainer();
@@ -80,15 +87,15 @@
 
             $button1 = new ButtonInline("[ВЕЩИ]");
             $button1->Command = "VESHI";
-            $button1->IconLeftUrl = "https://dev.onflex.ru/img/2.png";
+            $button1->IconLeftUrl = "2.png";
 
             $button2 = new ButtonInline("[ДОНАТ]");
             $button2->Command = "VESHI";
-            $button2->IconLeftUrl = "https://dev.onflex.ru/img/vlute_04.png";
+            $button2->IconLeftUrl = "vlute_04.png";
 
             $button3 = new ButtonInline("[Квесты]");
             $button3->Command = "VESHI";
-            $button3->IconLeftUrl = "https://dev.onflex.ru/img/1.png";
+            $button3->IconLeftUrl = "1.png";
 
             $rowContainer->Items = [$button1, $button2, $button3];
 
@@ -101,7 +108,7 @@
             $hpRow = new RowContainer();
             $hpRow->Command = "BARHP";
             $hpRow->BgColor = "#101A24";
-            $hpRow->BgUrl = "https://dev.onflex.ru/img/ui/modern/GradientBar.png";
+            $hpRow->BgUrl = "ui/modern/GradientBar.png";
             $hpRow->Spacing = 16;
             $hpRow->Align = TextAlign::Center;
             $hpRow->Padding = 9;
@@ -137,7 +144,7 @@
             // Панель с категориями
             $categoryRow = new RowContainer();
             $categoryRow->BgColor = "#101A24";
-            $categoryRow->BgUrl = "https://dev.onflex.ru/img/ui/modern/PanelWide.png";
+            $categoryRow->BgUrl = "ui/modern/PanelWide.png";
             $categoryRow->Spacing = 42;
             $categoryRow->Padding = 18;
             $categoryRow->Align = TextAlign::Center;
@@ -176,7 +183,7 @@
             $doubleGridRow->Items = [$gunsColumn, $propsColumn];
 
             $updateButton = new ButtonInline("Update");
-            $updateButton->BgUrl = "https://dev.onflex.ru/img/ui/modern/CellWide.png";
+            $updateButton->BgUrl = "ui/modern/CellWide.png";
 
             // Собираем все в контент-контейнер
             $contentContainer->Items = [
@@ -200,8 +207,8 @@
             $layerChar->IsFlip = true;
             $layerChar->IsFill = true;
 
-            $layer1 = new Layer("https://dev.onflex.ru/img/Body1.png");
-            $layer2 = new Layer("https://dev.onflex.ru/img/Hat2.png");
+            $layer1 = new Layer("Body1.png");
+            $layer2 = new Layer("Hat2.png");
             $layerChar->Layers = [$layer1, $layer2];
 
             return $layerChar;
@@ -212,14 +219,14 @@
             $grid->SizeX = 240;
             $grid->SizeY = 90;
             $grid->RowCountFixed = 4;
-            $grid->Items = $this->getInventoryItems("https://dev.onflex.ru/img/ui/modern/CellWide.png");
+            $grid->Items = $this->getInventoryItems("ui/modern/CellWide.png");
 
             return $grid;
         }
 
 
 
-        private function getInventoryItems(string $cellBg = "https://dev.onflex.ru/img/ui/modern/Cell.png"): array {
+        private function getInventoryItems(string $cellBg = "ui/modern/Cell.png"): array {
             global $ITEMS_BASE;
 
             $res = [];

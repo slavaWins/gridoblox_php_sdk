@@ -30,14 +30,14 @@
         /**
          * Добавить инвентарь в композит
          */
-        public function addInventory(InventoryStorage $inventory, string $alias = null): void
+        public function addInventory(InventoryStorage $inventory): void
         {
+            $inventory->setComposite($this);
+
             $key = $inventory->_storageKey;
             $this->inventories[$key] = $inventory;
 
-            if ($alias) {
-                $this->commandMap[$alias] = $key;
-            }
+
         }
 
         /**
@@ -230,7 +230,7 @@
 
             if ($item) {
                 $cell->Label = $item->name;
-                $cell->ImageUrl = "https://dev.onflex.ru/img/" . $item->icon;
+                $cell->ImageUrl = "" . $item->icon;
                 return $cell;
             }
 

@@ -24,7 +24,7 @@
             $cell =new CellContainer();
             $cell->Command = $this->id;
             $cell->Label = $this->name;
-            $cell->ImageUrl = "https://dev.onflex.ru/img/".  $this->icon;
+            $cell->ImageUrl = "".  $this->icon;
 
             return $cell;
         }

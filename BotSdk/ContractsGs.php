@@ -51,6 +51,7 @@
         class ScreenState
         {
             public ?string $Title = null;
+            public ?string $ImgPath = null;
             public ?string $BackgroundImage = null;
             public array $Buttons = [];
             public array $HeaderStats = [];

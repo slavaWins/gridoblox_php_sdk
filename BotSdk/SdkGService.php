@@ -48,6 +48,10 @@
             $rReal = new  RemoteServerResponse();
             $rReal->Screen = $screen;
 
+            $ImgPathReal = $this->getSiteRootUrl()."img/";
+
+            $screen->ImgPath = "___IMAGE___PARH___";;
+
 
             $rReal->CustomData = json_encode($this->CustomData);
             $rReal->CustomState = $this->CustomState;
@@ -55,7 +59,13 @@
 
             $array = $this->convertKeysToLower(json_decode(json_encode($rReal), true));
             header('Content-Type: application/json');
-            echo json_encode($array, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            $json = json_encode($array, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+
+            $json = str_replace($ImgPathReal, "", $json);
+            $json = str_replace($screen->ImgPath, $ImgPathReal, $json);
+
+            echo $json;
+
             exit;
         }
 

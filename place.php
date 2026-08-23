@@ -12,6 +12,7 @@
     include_once "BotSdk/StateCore/BaseState.php";
     include_once "BotSdk/StateCore/RouterGame.php";
     include_once "BotSdk/InventoryStorageCore/InventoryStorage.php";
+    include_once "BotSdk/InventoryStorageCore/InventoryComposite.php";
     include_once "States/StartState.php";
     include_once "States/DesignState.php";
     include "assets/ItemsDs.php";

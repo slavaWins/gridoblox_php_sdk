@@ -14,6 +14,7 @@
 
     class InventoryStorage
     {
+        private ?InventoryComposite $_composite = null;
 
         public SdkGService $_service;
         public string $_storageKey;
@@ -27,7 +28,10 @@
             $this->_storageKey = $storageKey;
             $this->_size = $size ?? 4;
         }
-
+        public function setComposite(InventoryComposite $composite): void
+        {
+            $this->_composite = $composite;
+        }
         public function RuleCanDrop(?InventoryItem $item, $slotId): bool {
 
             if ($slotId < 0 || $slotId >= $this->_size) return false;
@@ -57,7 +61,7 @@
 
             if ($item) {
                 $cell->Label = $item->name;
-                $cell->ImageUrl = "https://dev.onflex.ru/img/".$item->icon;
+                $cell->ImageUrl = "".$item->icon;
 
                 return $cell;
             }
