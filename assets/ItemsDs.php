@@ -9,13 +9,13 @@
      */
     $ITEMS_BASE = [];
 
-    $item = new InventoryItem("gun1", "Дробач", "250.png");
+    $item = new InventoryItem("gun1", "Дробач", "250.png","gun");
     $ITEMS_BASE[] = $item;
 
-    $item = new InventoryItem("gun2", "Винтовка", "251.png");
+    $item = new InventoryItem("gun2", "Винтовка", "251.png","gun");
     $ITEMS_BASE[] = $item;
 
-    $item = new InventoryItem("gun3", "Фн", "252.png");
+    $item = new InventoryItem("gun3", "Фн", "252.png","gun");
     $ITEMS_BASE[] = $item;
 
     $item = new InventoryItem("hat1", "Шапка1", "Hat1.png", "hat");
@@ -30,11 +30,11 @@
     $item = new InventoryItem("jilet01", "jilet01", "jilet01.png");
     $ITEMS_BASE[] = $item;
 
-    $item = new InventoryItem("Ham", "Ham", "Ham.png", "eat");
+    $item = new InventoryItem("eat1", "Ham", "Ham.png", "eat");
     $ITEMS_BASE[] = $item;
 
-    $item = new InventoryItem("2", "2", "2.png");
+    $item = new InventoryItem("box1", "2", "2.png");
     $ITEMS_BASE[] = $item;
 
-    $item = new InventoryItem("Grapes", "Grapes", "Grapes.png", "eat");
+    $item = new InventoryItem("eat2", "Grapes", "Grapes.png", "eat");
     $ITEMS_BASE[] = $item;

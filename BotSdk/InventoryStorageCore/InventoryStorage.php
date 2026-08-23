@@ -18,11 +18,33 @@
         public SdkGService $_service;
         public string $_storageKey;
         public int $_size = 4;
+        public array $rules = [];
+        public array $placeholders = [];
+        public array $kitStart = [];
 
         public function __construct(SdkGService $_service, $storageKey, $size = 4) {
             $this->_service = $_service;
             $this->_storageKey = $storageKey;
             $this->_size = $size ?? 4;
+        }
+
+        public function RuleCanDrop(?InventoryItem $item, $slotId): bool {
+
+            if ($slotId < 0 || $slotId >= $this->_size) return false;
+
+            $this->initStorage();
+
+            if ($item==null) return false;
+
+            $storage = $this->storage();
+
+            if (!empty($storage[$slotId])) return false;
+
+
+            if (empty($this->rules)) return true;
+            if (empty($this->rules[$slotId])) return true;
+
+            return $this->rules[$slotId] == $item->category;
         }
 
         public function ViewCell(?InventoryItem $item = null, $slotId = null): CellContainer {
@@ -33,12 +55,18 @@
             $cell->DragSupport = true;
             $cell->DropSupport = true;
 
-            if ($item != null) {
+            if ($item) {
                 $cell->Label = $item->name;
                 $cell->ImageUrl = "https://dev.onflex.ru/img/".$item->icon;
-            }else {
-                $cell->Label = "[empty]";
+
+                return $cell;
             }
+
+            if (!empty($this->placeholders[$slotId])) {
+                $cell->ImageUrl = $this->placeholders[$slotId];
+            }
+
+            $cell->Label = "[empty]";
 
             return $cell;
         }
@@ -49,57 +77,107 @@
             if (!isset($this->_service->CustomData["storages"])) $this->_service->CustomData["storages"] = [];
             if (!isset($this->_service->CustomData["storages"][$this->_storageKey])) {
 
-                $kitStart = [
-                    0 => null,
-                    1 => "gun1",
-                    2 => "hat2",
-                    3 => null,
-                ];
-                $this->_service->CustomData["storages"][$this->_storageKey] = $kitStart;
+                $start = [];
+                for ($i = 0; $i < $this->_size; $i++) {
+                    $start[$i] = null;
+
+                    if (isset($this->kitStart[$i]) && $this->kitStart[$i] != null) {
+
+                        $item = array_find($ITEMS_BASE, fn($item) => $item->id === $this->kitStart[$i]);
+                        if ($item != null) {
+                            $start[$i] = $this->kitStart[$i];
+                        }
+                    }
+                }
+
+                $this->_service->CustomData["storages"][$this->_storageKey] = $start;
             }
         }
 
-        public function parseDragCommand(): ?DrganRequest {
+        public function parseDragCommand(): ?DrganRequest
+        {
+            $command = $this->_service->ReadData()->Command;
 
-            if (!str_starts_with($this->_service->ReadData()->Command, "drop_")) {
+            // Проверяем префикс команды
+            if (!str_starts_with($command, "drop_")) {
                 return null;
             }
 
             $this->initStorage();
-            $_storage = &$this->_service->CustomData["storages"][$this->_storageKey];
 
-            $ex = explode("__", $this->_service->ReadData()->Command);
-            $from = $ex[1];
-            $to = $ex[2];
+            // Получаем хранилище
+            $storage = $this->_service->CustomData["storages"][$this->_storageKey] ?? null;
+            if ($storage === null || !is_array($storage)) {
+                return null;
+            }
 
-            if (!str_starts_with($from, $this->_storageKey)) return null;
-            if (!str_starts_with($to, $this->_storageKey)) return null;
+            // Разбираем команду: drop__{from}__{to}
+            $parts = explode("__", $command);
+            if (count($parts) !== 3) {
+                return null; // Неправильный формат команды
+            }
 
-            $from = str_replace($this->_storageKey, '', $from);
-            $to = str_replace($this->_storageKey, '', $to);
+            $fromRaw = $parts[1];
+            $toRaw = $parts[2];
 
-            $from = intval($from);
-            $to = intval($to);
+            // Проверяем что оба параметра начинаются с ключа хранилища
+            if (!str_starts_with($fromRaw, $this->_storageKey)) {
+                return null;
+            }
+            if (!str_starts_with($toRaw, $this->_storageKey)) {
+                return null;
+            }
 
-            if ($_storage[$from] == null) return null;
-            if ($_storage[$to] != null) return null;
+            // Безопасное извлечение индексов (удаляем ключ хранилища)
+            $fromStr = substr($fromRaw, strlen($this->_storageKey));
+            $toStr = substr($toRaw, strlen($this->_storageKey));
 
+            // Проверяем что остались только цифры
+            if (!ctype_digit($fromStr) || !ctype_digit($toStr)) {
+                return null;
+            }
 
-            $r = new DrganRequest();
-            $r->from = $from;
-            $r->to = $to;
+            $from = intval($fromStr);
+            $to = intval($toStr);
 
-            return $r;
+            // Проверяем валидность индексов
+            if ($from < 0 || $from >= $this->_size) {
+                return null;
+            }
+            if ($to < 0 || $to >= $this->_size) {
+                return null;
+            }
 
+            // Проверяем что исходный слот не пуст, а целевой пуст
+            if (!isset($storage[$from]) || $storage[$from] === null) {
+                return null;
+            }
+            if (isset($storage[$to]) && $storage[$to] !== null) {
+                return null;
+            }
+
+            // Создаем объект запроса
+            $request = new DrganRequest();
+            $request->from = $from;
+            $request->to = $to;
+
+            return $request;
         }
         public function renderCommand() {
+            global $ITEMS_BASE;
+
             $this->initStorage();
             $_storage = &$this->_service->CustomData["storages"][$this->_storageKey];
             $_storage = $this->storage();
 
             $comandParse = $this->parseDragCommand();
-
             if (!$comandParse) return;
+
+            if ($_storage[$comandParse->from] == null) return;
+            $item = array_find($ITEMS_BASE, fn($item) => $item->id === $_storage[$comandParse->from]);
+
+
+            if (!$this->RuleCanDrop($item, $comandParse->to)) return;
             $_storage[$comandParse->to] = $_storage[$comandParse->from];
             $_storage[$comandParse->from] = null;
 
@@ -108,6 +186,7 @@
         public function storage() {
 
             $_storage = &$this->_service->CustomData["storages"][$this->_storageKey];
+
             return $_storage;
         }
 

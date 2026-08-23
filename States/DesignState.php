@@ -19,9 +19,41 @@
         public function Command(): ScreenState {
             $screen = new ScreenState();
 
-            if ($this->service === null) {
-                die("no ser");
-            }
+            $EqupInventoryStorage = new InventoryStorage($this->service, 'equiped', 4);
+         /*   $EqupInventoryStorage->kitStart = [
+                0 => 'hat1',
+                1 => "zxvzxv",
+                2 => "hat2",
+                3 => "gun1",
+            ];*/
+
+            $EqupInventoryStorage->placeholders = [
+                0 => 'https://dev.onflex.ru/img/p_hat.png',
+                1 => 'https://dev.onflex.ru/img/p_armor.png',
+                2 => 'https://dev.onflex.ru/img/p_gun.png',
+                3 => 'https://dev.onflex.ru/img/knife.png',
+            ];
+
+            $EqupInventoryStorage->rules = [
+                0 => 'hat',
+                1 => 'armor',
+                2 => 'gun',
+                3 => 'eat',
+            ];
+
+            $BackpackInventoryStorage = new InventoryStorage($this->service, 'myitems2', 16);
+            $BackpackInventoryStorage->kitStart = [
+                'hat1',
+                "eat1",
+                "eat1",
+                "eat2",
+                "eat2",
+                "hat2",
+                "gun1",
+                "gun2",
+                "hat2",
+            ];
+
             /*
                         if ($this->service->ReadData()->Command == "start") {
                             return $this->MoveToState(StartState::class);
@@ -63,7 +95,7 @@
             // Основной контент
             $contentContainer = new ColumnContainer();
             $contentContainer->IsExpandWidth = true;
-            $contentContainer->Padding = 32;
+            $contentContainer->Padding = 8;
 
             // HP Bar
             $hpRow = new RowContainer();
@@ -97,10 +129,7 @@
             $gridContainer->SpacingY = 30;
             $gridContainer->SizeX = 122;
             $gridContainer->SizeY = 122;
-
-            $_InventoryStorage = new InventoryStorage($this->service, 'equip', 4);
-
-            $gridContainer->Items = $_InventoryStorage->renderCells();
+            $gridContainer->Items = $EqupInventoryStorage->renderCells();
 
             // Добавляем LayerChar в начало массива
             array_unshift($gridContainer->Items, $this->getLayerChar());
@@ -126,23 +155,25 @@
             // Левая колонка - Guns
             $gunsColumn = new ColumnContainer();
             $gunsColumn->Items = [
-                new TextLabel("Guns", 16),
+                new TextLabel("Guns", 16, align: TextAlign::Center),
                 $this->createGunsGrid(),
             ];
+
+
+            $grid = new GridContainer();
+            $grid->SizeX = 70;
+            $grid->SizeY = 70;
+            $grid->Items =   $BackpackInventoryStorage->renderCells();
+
 
             // Правая колонка - Props
             $propsColumn = new ColumnContainer();
             $propsColumn->Items = [
                 new TextLabel("Props", 16),
-                $this->createPropsGrid(),
+                $grid,
             ];
 
             $doubleGridRow->Items = [$gunsColumn, $propsColumn];
-
-            // Дополнительные элементы
-            $label1 = new TextLabel("LEVEL");
-            $label2 = new TextLabel("LEVEL", 30);
-            $label3 = new TextLabel("14", 50);
 
             $updateButton = new ButtonInline("Update");
             $updateButton->BgUrl = "https://dev.onflex.ru/img/ui/modern/CellWide.png";
@@ -153,9 +184,6 @@
                 $gridContainer,
                 $categoryRow,
                 $doubleGridRow,
-                $label1,
-                $label2,
-                $label3,
                 $updateButton,
             ];
 
@@ -189,14 +217,6 @@
             return $grid;
         }
 
-        private function createPropsGrid(): GridContainer {
-            $grid = new GridContainer();
-            $grid->SizeX = 70;
-            $grid->SizeY = 70;
-            $grid->Items = $this->getInventoryItemsAll();
-
-            return $grid;
-        }
 
 
         private function getInventoryItems(string $cellBg = "https://dev.onflex.ru/img/ui/modern/Cell.png"): array {
