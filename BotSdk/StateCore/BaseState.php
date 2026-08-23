@@ -4,6 +4,7 @@
 
 
     use SdkGService;
+
     interface IBaseState
     {
         public function Command(): ScreenState;

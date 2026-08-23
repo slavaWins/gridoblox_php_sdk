@@ -4,7 +4,6 @@
 
     use BotSdk\CellContainer;
 
-
     class InventoryItem
     {
         public string $id;

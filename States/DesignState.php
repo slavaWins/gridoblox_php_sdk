@@ -4,7 +4,6 @@
 
     use BotSdk\BaseState;
     use BotSdk\ButtonInline;
-    use BotSdk\CellContainer;
     use BotSdk\ColumnContainer;
     use BotSdk\GridContainer;
     use BotSdk\ImageLayerinContainer;
@@ -98,12 +97,10 @@
             $gridContainer->SpacingY = 30;
             $gridContainer->SizeX = 122;
             $gridContainer->SizeY = 122;
-            //$gridContainer->Items = $this->getInventoryItemsLogic();
 
             $_InventoryStorage = new InventoryStorage($this->service, 'equip', 4);
 
             $gridContainer->Items = $_InventoryStorage->renderCells();
-
 
             // Добавляем LayerChar в начало массива
             array_unshift($gridContainer->Items, $this->getLayerChar());
@@ -201,100 +198,16 @@
             return $grid;
         }
 
-        private function getInventoryItemsLogic(string $cellBg = "https://dev.onflex.ru/img/ui/modern/Cell.png"): array {
-            $itemsStorage = [
-                [
-                    "icon" => "https://dev.onflex.ru/img/Flintlock.png",
-                    "name" => "Мушкет",
-                    "ammo" => "1 / 1",
-                ],
-                [
-                    "icon" => "https://dev.onflex.ru/img/250.png",
-                    "name" => "Дробовик",
-                    "ammo" => "2 / 2",
-                ],
-                [
-                    "icon" => "https://dev.onflex.ru/img/251.png",
-                    "name" => "Винтовка",
-                    "ammo" => "10 / 20",
-                ],
-            ];
-            $response = [];
-
-            $pd = $this->service->CustomData;
-
-            $dropCmd = null;
-            if (str_starts_with($this->service->ReadData()->Command, "drop_")) {
-                $ex = explode("__", $this->service->ReadData()->Command);
-                $dropCmd = [
-                    'from' => $ex[1],
-                    'to'   => $ex[2],
-                ];
-            }
-
-            if (!isset($pd["inv"])) {
-                $pd["inv"] = [
-                    0 => null,
-                    1 => 1,
-                    2 => 2,
-                    3 => null,
-                ];
-            }
-
-            if ($dropCmd) {
-                if ($pd["inv"][$dropCmd['to']] === null && $pd["inv"][$dropCmd['from']] != null) {
-                    $pd["inv"][$dropCmd['to']] = $pd["inv"][$dropCmd['from']];
-                    $pd["inv"][$dropCmd['from']] = null;
-                }
-            }
-
-            $this->service->CustomData = $pd;
-
-            foreach ($pd["inv"] as $K => $slotContent) {
-                $itemST = null;
-
-                if ($slotContent != null) {
-                    $itemST = $itemsStorage[$slotContent] ?? null;
-                }
-
-                if ($itemST == null) {
-                    $cell1 = new CellContainer();
-                    $cell1->DragSupport = false;
-                    $cell1->DropSupport = true;
-                    $cell1->BgColor = "#3D5D7C";
-                    $cell1->BgUrl = $cellBg;
-
-                    $cell1->Label = "[empty]";
-                    $cell1->Command = $K;
-                    $response[] = $cell1;
-                    continue;
-                }
-
-                $cell1 = new CellContainer();
-                $cell1->DragSupport = true;
-                $cell1->DropSupport = true;
-                $cell1->BgColor = "#3D5D7C";
-                $cell1->BgUrl = $cellBg;
-                $cell1->ImageUrl = $itemST["icon"];
-                $cell1->Label = $itemST["name"];
-                $cell1->IconRight = "https://dev.onflex.ru/img/star.png";
-                $cell1->Command = $K;
-                $response[] = $cell1;
-
-            }
-
-            return $response;
-        }
 
         private function getInventoryItems(string $cellBg = "https://dev.onflex.ru/img/ui/modern/Cell.png"): array {
             global $ITEMS_BASE;
 
             $res = [];
 
-            $i=-1;
+            $i = -1;
             foreach ($ITEMS_BASE as $item) {
                 $i++;
-                if($i==4)break;
+                if ($i == 4) break;
                 $res[] = $item->View();
             }
 

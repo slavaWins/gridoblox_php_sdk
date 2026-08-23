@@ -16,10 +16,8 @@
     include_once "States/DesignState.php";
     include "assets/ItemsDs.php";
 
-
     use BotSdk\StateCore\RouterGame;
     use States\StartState;
-
 
     $PLACE_ID = 1;
     $PLACE_TOKEN = "pct_y57AYmnbNf4kozwv";
