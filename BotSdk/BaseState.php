@@ -20,13 +20,14 @@
 
         public function MoveToState(string $classType): ScreenState {
 
+            $this->service->ReadData()->Command = "";
+            /*
             if (get_called_class() == $classType) {
                 $screen = new ScreenState();
                 $screen->Container->Items[] = new TextLabel("Попытка перехода на тот же стейт. Ошибка рекусрии");
                 return $screen;
             }
-            $this->service->ReadData()->Command = "";
-
+            */
             //Создаем новый стейт по названию класса
             $state = new $classType($this->service);
 

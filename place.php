@@ -1,5 +1,8 @@
 <?php
-    error_reporting(E_ERROR);
+
+
+
+    error_reporting(E_ALL);
     ini_set('display_errors', 1);
     ini_set('display_startup_errors', 1);
 
@@ -8,6 +11,7 @@
     include_once "BotSdk/SdkGService.php";
     include_once "BotSdk/BaseState.php";
     include_once "States/StartState.php";
+    include_once "States/DesignState.php";
 
     use BotSdk\RouterGame;
     use States\StartState;
@@ -23,8 +27,8 @@
 
     $router = new RouterGame();
     $state = $router->RouteState($request->PlayerData['CustomState'], StartState::class, $game);
+    //$state = new \States\DesignState($game);
 
     $screen = $state->Command();
 
     $game->Response($screen);
-

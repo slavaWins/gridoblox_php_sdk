@@ -1,6 +1,7 @@
 <?php
 
     include_once "ContractsGs.php";
+    include_once "ContractsApiGs.php";
 
     use BotSdk\CommandServerRequest;
     use BotSdk\GsContainer;
@@ -81,6 +82,7 @@
             $response->PlayerId = $INPUT['PlayerId'];
             $response->PlayerName = $INPUT['PlayerName'];
             $response->PlayerData = $INPUT['PlayerData'];
+
 
 
            $this->CustomState = $response->PlayerData['CustomState'];
