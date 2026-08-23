@@ -10,12 +10,14 @@
         public string $id;
         public string $name;
         public string $icon;
+        public string $category;
 
-        public function __construct(string $id, string $name, string $icon)
+        public function __construct(string $id, string $name, string $icon, string $category = "none")
         {
             $this->id = $id;
             $this->name = $name;
             $this->icon = $icon;
+            $this->category = $category;
         }
 
         public function View():CellContainer{
@@ -23,7 +25,7 @@
             $cell =new CellContainer();
             $cell->Command = $this->id;
             $cell->Label = $this->name;
-            $cell->ImageUrl = "http://demoplace.gamestore.test/img/".  $this->icon;
+            $cell->ImageUrl = "https://dev.onflex.ru/img/".  $this->icon;
 
             return $cell;
         }

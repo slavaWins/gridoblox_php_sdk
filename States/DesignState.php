@@ -291,8 +291,10 @@
 
             $res = [];
 
+            $i=-1;
             foreach ($ITEMS_BASE as $item) {
-
+                $i++;
+                if($i==4)break;
                 $res[] = $item->View();
             }
 
