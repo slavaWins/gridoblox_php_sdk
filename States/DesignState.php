@@ -8,6 +8,7 @@
     use BotSdk\ColumnContainer;
     use BotSdk\GridContainer;
     use BotSdk\ImageLayerinContainer;
+    use BotSdk\InventoryStorageCore\InventoryStorage;
     use BotSdk\Layer;
     use BotSdk\RowContainer;
     use BotSdk\ScreenState;
@@ -97,7 +98,12 @@
             $gridContainer->SpacingY = 30;
             $gridContainer->SizeX = 122;
             $gridContainer->SizeY = 122;
-            $gridContainer->Items = $this->getInventoryItems();
+            //$gridContainer->Items = $this->getInventoryItemsLogic();
+
+            $_InventoryStorage = new InventoryStorage($this->service, 'equip', 4);
+
+            $gridContainer->Items = $_InventoryStorage->renderCells();
+
 
             // Добавляем LayerChar в начало массива
             array_unshift($gridContainer->Items, $this->getLayerChar());
@@ -190,12 +196,12 @@
             $grid = new GridContainer();
             $grid->SizeX = 70;
             $grid->SizeY = 70;
-            $grid->Items = $this->getInventoryItems();
+            $grid->Items = $this->getInventoryItemsAll();
 
             return $grid;
         }
 
-        private function getInventoryItems(string $cellBg = "https://dev.onflex.ru/img/ui/modern/Cell.png"): array {
+        private function getInventoryItemsLogic(string $cellBg = "https://dev.onflex.ru/img/ui/modern/Cell.png"): array {
             $itemsStorage = [
                 [
                     "icon" => "https://dev.onflex.ru/img/Flintlock.png",
@@ -234,7 +240,6 @@
                     3 => null,
                 ];
             }
-
 
             if ($dropCmd) {
                 if ($pd["inv"][$dropCmd['to']] === null && $pd["inv"][$dropCmd['from']] != null) {
@@ -281,49 +286,32 @@
             return $response;
         }
 
-        private function getInventoryItemsOrig(string $cellBg = "https://dev.onflex.ru/img/ui/modern/Cell.png"): array {
+        private function getInventoryItems(string $cellBg = "https://dev.onflex.ru/img/ui/modern/Cell.png"): array {
+            global $ITEMS_BASE;
 
-            $cell1 = new CellContainer();
-            $cell1->DragSupport = true;
-            $cell1->DropSupport = true;
-            $cell1->BgColor = "#3D5D7C";
-            $cell1->BgUrl = $cellBg;
-            $cell1->ImageUrl = "https://dev.onflex.ru/img/Flintlock.png";
-            $cell1->LabelRight = $this->service->ReadData()->Command;
-            $cell1->IconRight = "https://dev.onflex.ru/img/star.png";
-            $cell1->Command = "Cell1";
+            $res = [];
 
-            $cell2 = new CellContainer();
-            $cell2->DragSupport = true;
-            $cell2->DropSupport = true;
-            $cell2->BgColor = "#9D1B8F";
-            $cell2->BgUrl = $cellBg;
-            $cell2->ImageUrl = "https://dev.onflex.ru/img/250.png";
-            $cell2->Label = "Дробовик 20 / 20";
-            $cell2->BarIndex = -10;
-            $cell2->LabelRight = "599$";
-            $cell2->Command = "Cell2";
+            foreach ($ITEMS_BASE as $item) {
 
-            $cell3 = new CellContainer();
-            $cell3->DragSupport = true;
-            $cell3->DropSupport = true;
-            $cell3->BgColor = "#3D5D7C";
-            $cell3->BgUrl = $cellBg;
-            $cell3->ImageUrl = "https://dev.onflex.ru/img/251.png";
-            $cell3->Label = "Винтовка 20 / 20";
-            $cell3->LabelRight = "599";
-            $cell3->IconRight = "https://dev.onflex.ru/img/vlute_04.png";
-            $cell3->BarIndex = 32;
-            $cell3->Command = "Cell3";
+                $res[] = $item->View();
+            }
 
-            $cell4 = new CellContainer();
-            $cell4->DropSupport = true;
-            $cell4->BgColor = "#3D5D7C";
-            $cell4->BgUrl = $cellBg;
-            $cell4->Label = "[пусто]";
-            $cell4->BarIndex = 32;
-            $cell4->Command = "Cell4e";
+            return $res;
 
-            return [$cell1, $cell2, $cell3, $cell4];
         }
+
+        private function getInventoryItemsAll(): array {
+            global $ITEMS_BASE;
+
+            $res = [];
+
+            foreach ($ITEMS_BASE as $item) {
+
+                $res[] = $item->View();
+            }
+
+            return $res;
+
+        }
+
     }

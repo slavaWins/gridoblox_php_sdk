@@ -9,11 +9,15 @@
 
     include_once "BotSdk/ContractsGs.php";
     include_once "BotSdk/SdkGService.php";
-    include_once "BotSdk/BaseState.php";
+    include_once "BotSdk/StateCore/BaseState.php";
+    include_once "BotSdk/StateCore/RouterGame.php";
+    include_once "BotSdk/InventoryStorageCore/InventoryStorage.php";
     include_once "States/StartState.php";
     include_once "States/DesignState.php";
+    include "assets/ItemsDs.php";
 
-    use BotSdk\RouterGame;
+
+    use BotSdk\StateCore\RouterGame;
     use States\StartState;
 
 
