@@ -20,29 +20,29 @@
         public function Command(): ScreenState {
             $screen = new ScreenState();
 
-            $EqupInventoryStorage = new InventoryStorage($this->service, 'equiped', 4);
-         /*   $EqupInventoryStorage->kitStart = [
-                0 => 'hat1',
-                1 => "zxvzxv",
-                2 => "hat2",
-                3 => "gun1",
-            ];*/
+            $equpInventoryStorage = new InventoryStorage($this->service, 'equiped', 4);
+            /*   $EqupInventoryStorage->kitStart = [
+                   0 => 'hat1',
+                   1 => "zxvzxv",
+                   2 => "hat2",
+                   3 => "gun1",
+               ];*/
 
-            $EqupInventoryStorage->placeholders = [
+            $equpInventoryStorage->placeholders = [
                 0 => 'p_hat.png',
                 1 => 'p_armor.png',
                 2 => 'p_gun.png',
                 3 => 'knife.png',
             ];
 
-            $EqupInventoryStorage->rules = [
+            $equpInventoryStorage->rules = [
                 0 => 'hat',
                 1 => 'armor',
                 2 => 'gun',
                 3 => 'eat',
             ];
 
-            $BackpackInventoryStorage = new InventoryStorage($this->service, 'myitems2', 16);
+            $BackpackInventoryStorage = new InventoryStorage($this->service, 'myitems3', 16);
             $BackpackInventoryStorage->kitStart = [
                 'hat1',
                 "eat1",
@@ -53,12 +53,13 @@
                 "gun1",
                 "gun2",
                 "hat2",
+                "armor1",
+                "armor2",
             ];
 
             $composite = new InventoryComposite($this->service);
-            $composite->addInventory($EqupInventoryStorage);
+            $composite->addInventory($equpInventoryStorage);
             $composite->addInventory($BackpackInventoryStorage);
-
 
             $composite->update();
             /*
@@ -136,10 +137,10 @@
             $gridContainer->SpacingY = 30;
             $gridContainer->SizeX = 122;
             $gridContainer->SizeY = 122;
-            $gridContainer->Items = $EqupInventoryStorage->renderCells();
+            $gridContainer->Items = $equpInventoryStorage->renderCells();
 
             // Добавляем LayerChar в начало массива
-            array_unshift($gridContainer->Items, $this->getLayerChar());
+            array_unshift($gridContainer->Items, $this->getLayerChar($equpInventoryStorage));
 
             // Панель с категориями
             $categoryRow = new RowContainer();
@@ -166,12 +167,10 @@
                 $this->createGunsGrid(),
             ];
 
-
             $grid = new GridContainer();
             $grid->SizeX = 70;
             $grid->SizeY = 70;
-            $grid->Items =   $BackpackInventoryStorage->renderCells();
-
+            $grid->Items = $BackpackInventoryStorage->renderCells();
 
             // Правая колонка - Props
             $propsColumn = new ColumnContainer();
@@ -201,15 +200,31 @@
             return $screen;
         }
 
-        private function getLayerChar(): ImageLayerinContainer {
+        private function getLayerChar(InventoryStorage $inventoryStorage): ImageLayerinContainer {
             $layerChar = new ImageLayerinContainer();
             $layerChar->Command = "ClickLayer";
-            $layerChar->IsFlip = true;
+            $layerChar->IsFlip = false;
             $layerChar->IsFill = true;
 
-            $layer1 = new Layer("Body1.png");
-            $layer2 = new Layer("Hat2.png");
-            $layerChar->Layers = [$layer1, $layer2];
+            $layerChar->Layers = [];
+
+            $armor = $inventoryStorage->getItemBySlot(1);
+            if ($armor){
+                $layerChar->Layers[] = new Layer($armor->UntrimedImage());
+            } else{
+                $layerChar->Layers[] = new Layer("MortyRig/Armor0.png");
+            }
+
+            $layerChar->Layers[] = new Layer("MortyRig/Head1.png");
+
+            $hat = $inventoryStorage->getItemBySlot(0);
+            if ($hat) $layerChar->Layers[] = new Layer($hat->UntrimedImage());
+
+
+            $gun = $inventoryStorage->getItemBySlot(2);
+            if ($gun) $layerChar->Layers[] = new Layer($gun->UntrimedImage());
+
+
 
             return $layerChar;
         }
@@ -223,8 +238,6 @@
 
             return $grid;
         }
-
-
 
         private function getInventoryItems(string $cellBg = "ui/modern/Cell.png"): array {
             global $ITEMS_BASE;
@@ -242,18 +255,5 @@
 
         }
 
-        private function getInventoryItemsAll(): array {
-            global $ITEMS_BASE;
-
-            $res = [];
-
-            foreach ($ITEMS_BASE as $item) {
-
-                $res[] = $item->View();
-            }
-
-            return $res;
-
-        }
 
     }

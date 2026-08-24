@@ -22,6 +22,8 @@
         public array $rules = [];
         public array $placeholders = [];
         public array $kitStart = [];
+        public ?string $slotBacgroundImage = 'ui/modern/Cell.png';
+        public ?string $slotBacgroundColor = "#3D5D7C";
 
         public function __construct(SdkGService $_service, $storageKey, $size = 4) {
             $this->_service = $_service;
@@ -55,6 +57,8 @@
 
             $cell = new CellContainer();
             $cell->Command = $this->_storageKey.$slotId;
+            $cell->BgUrl = $this->slotBacgroundImage;
+            $cell->BgColor = $this->slotBacgroundColor;
 
             $cell->DragSupport = true;
             $cell->DropSupport = true;
@@ -192,6 +196,20 @@
             $_storage = &$this->_service->CustomData["storages"][$this->_storageKey];
 
             return $_storage;
+        }
+
+        public function getItemBySlot($slotId) :?InventoryItem{
+
+            global $ITEMS_BASE;
+
+            $_storage = $this->storage();
+            if(!isset($_storage[$slotId])) return null;
+
+            $item = array_find($ITEMS_BASE, fn($item) => $item->id === $_storage[$slotId]);
+
+            if(!$item) return null;
+
+            return  $item;
         }
 
         public function renderCells() {
